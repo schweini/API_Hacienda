@@ -26,6 +26,17 @@
 
  include __DIR__.'/../contrib/signXML/Firmadohaciendacr.php';
 
+ // Print usage and exit
+ function print_usage_and_exit() {
+    fwrite(STDERR, "Usage: cli-signer.php <archivo.p12> <claveP12> <xml_sin_firma> <xml_con_firma>\n(xml_sin_firma y/o xml_con_firma puede ser '-' para STDIN o STDOUT, respetivamente)\n");
+    exit(1);
+ }
+
+ // Check argument count
+ if ($argc < 5) {
+    print_usage_and_exit();
+ }
+
  $cert      = $argv[1];
  $pin       = $argv[2];
  $xmlIn     = $argv[3];
@@ -36,14 +47,16 @@
 
  #$doctype = $argv[5];
 
- if (!file_exists($xmlIn))
+ if (!file_exists($xmlIn) && $xmlIn !== "php://stdin")
  {
-    die("Infile '$xmlIn' doesn't exist\n");
+    fwrite(STDERR, "Infile '$xmlIn' doesn't exist\n");
+    print_usage_and_exit();
  }
 
  if (!$xmlOut)
  {
-    die("Need an outfile.");
+    fwrite(STDERR, "Need an outfile.\n");
+    print_usage_and_exit();
  }
 
  $signer = new Firmadocr();
@@ -83,8 +96,7 @@
 
  if ($doctype != '01' && $doctype != '02' && $doctype != '03' && $doctype != '04' && $doctype != '05')
  {
-    #die("Usage: cli-signer.php <archivo.p12> <claveP12> <xml_sin_firmar> <tipodoc>\n");
-    die("Usage: cli-signer.php <archivo.p12> <claveP12> <xml_sin_firma> <xml_con_firma>\n(xml_sin_firma y/o xml_con_firma puede ser '-' para STDIN o STDOUT, respetivamente)");
+    print_usage_and_exit();
  }
 
  #exit();
